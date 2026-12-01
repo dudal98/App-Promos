@@ -298,7 +298,8 @@ function renderCats() {
   const rolagem = $("#cats").scrollLeft;
   $("#cats").innerHTML =
     chip("Todas", "Todas", conta("Todas")) +
-    chip("Favoritos", `<span class="estrela" aria-hidden="true">★</span> Favoritos`, resultado.filter(ehFav).length) +
+    // Como nas outras abas, o número conta só as lojas com promoção quando esse filtro está marcado.
+    chip("Favoritos", `<span class="estrela" aria-hidden="true">★</span> Favoritos`, resultado.filter(l => ehFav(l) && (!so || l.promos.length)).length) +
     ordem.filter(c => !so || conta(c) || c === catSel).map(c => chip(c, esc(c), conta(c))).join("");
   $("#cats").scrollLeft = rolagem;
   bordasCats();
@@ -413,8 +414,7 @@ function atualizarBotaoTudo() {
 function render() {
   renderCats();
   const favs = catSel === "Favoritos";
-  // Na aba Favoritos aparecem todas as lojas marcadas, mesmo sem promoção hoje.
-  const so = $("#soPromo").checked && !favs;
+  const so = $("#soPromo").checked;
   const ordenar = ORDENS[$("#ordem").value] || porNome;
   const lojas = resultado
     .filter(l => catSel === "Todas" || (favs ? ehFav(l) : l.cat === catSel))
@@ -422,7 +422,9 @@ function render() {
     .filter(l => !$("#soAbertas").checked || estaAberta(l) === true);
   const grupos = [...new Set(lojas.map(l => l.cat))].sort((a, b) => posCat(a) - posCat(b));
   let vazio = `Nenhuma loja com promoção ${catSel === "Todas" ? "" : "em " + esc(catSel) + " "}agora.`;
-  if (favs) vazio = "Você ainda não tem favoritos. Toque na ☆ ao lado do nome de uma loja para guardá-la aqui.";
+  if (favs) vazio = resultado.some(ehFav)
+    ? "Nenhum favorito com o filtro marcado agora. Desmarque os filtros acima para ver todos os seus favoritos."
+    : "Você ainda não tem favoritos. Toque na ☆ ao lado do nome de uma loja para guardá-la aqui.";
   $("#lista").innerHTML = grupos.map(g => {
     const daCat = lojas.filter(l => l.cat === g).sort((a, b) => (!!a.erro - !!b.erro) || ordenar(a, b));
     return `<h2 class="cat">${esc(g)}</h2>` + daCat.map(cartao).join("");
