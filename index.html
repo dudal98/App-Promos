@@ -288,19 +288,23 @@ const ORDENS = {
   promos: (a, b) => (b.promos.length - a.promos.length) || porNome(a, b),
 };
 
+// Os mesmos filtros valem para a lista e para os números dos botões de categoria.
+const passaFiltros = l =>
+  (!$("#soPromo").checked || l.promos.length > 0) && (!$("#soAbertas").checked || estaAberta(l) === true);
+const naAba = (l, c) => c === "Todas" || (c === "Favoritos" ? ehFav(l) : l.cat === c);
+
 function renderCats() {
   const ordem = [...new Set(resultado.map(l => l.cat))].sort((a, b) => posCat(a) - posCat(b));
-  const conta = c => resultado.filter(l => (c === "Todas" || l.cat === c) && l.promos.length).length;
+  // O número de cada botão é quantas lojas aparecem ao tocar nele, com os filtros marcados.
+  const conta = c => resultado.filter(l => naAba(l, c) && passaFiltros(l)).length;
   const chip = (c, rotulo, n) =>
     `<button data-cat="${esc(c)}" class="${c === catSel ? "sel" : ""}" aria-pressed="${c === catSel}">${rotulo}<span class="n">${n}</span></button>`;
-  // Com "só lojas com promoção" marcado, categorias sem nenhuma promoção hoje não aparecem.
-  const so = $("#soPromo").checked;
   const rolagem = $("#cats").scrollLeft;
   $("#cats").innerHTML =
     chip("Todas", "Todas", conta("Todas")) +
-    // Como nas outras abas, o número conta só as lojas com promoção quando esse filtro está marcado.
-    chip("Favoritos", `<span class="estrela" aria-hidden="true">★</span> Favoritos`, resultado.filter(l => ehFav(l) && (!so || l.promos.length)).length) +
-    ordem.filter(c => !so || conta(c) || c === catSel).map(c => chip(c, esc(c), conta(c))).join("");
+    chip("Favoritos", `<span class="estrela" aria-hidden="true">★</span> Favoritos`, conta("Favoritos")) +
+    // Categorias que ficam vazias com os filtros marcados não aparecem (a não ser a que está aberta).
+    ordem.filter(c => conta(c) || c === catSel).map(c => chip(c, esc(c), conta(c))).join("");
   $("#cats").scrollLeft = rolagem;
   bordasCats();
 }
@@ -414,14 +418,10 @@ function atualizarBotaoTudo() {
 function render() {
   renderCats();
   const favs = catSel === "Favoritos";
-  const so = $("#soPromo").checked;
   const ordenar = ORDENS[$("#ordem").value] || porNome;
-  const lojas = resultado
-    .filter(l => catSel === "Todas" || (favs ? ehFav(l) : l.cat === catSel))
-    .filter(l => !so || l.promos.length)
-    .filter(l => !$("#soAbertas").checked || estaAberta(l) === true);
+  const lojas = resultado.filter(l => naAba(l, catSel) && passaFiltros(l));
   const grupos = [...new Set(lojas.map(l => l.cat))].sort((a, b) => posCat(a) - posCat(b));
-  let vazio = `Nenhuma loja com promoção ${catSel === "Todas" ? "" : "em " + esc(catSel) + " "}agora.`;
+  let vazio = `Nenhuma loja ${catSel === "Todas" ? "" : "em " + esc(catSel) + " "}com os filtros marcados agora.`;
   if (favs) vazio = resultado.some(ehFav)
     ? "Nenhum favorito com o filtro marcado agora. Desmarque os filtros acima para ver todos os seus favoritos."
     : "Você ainda não tem favoritos. Toque na ☆ ao lado do nome de uma loja para guardá-la aqui.";
