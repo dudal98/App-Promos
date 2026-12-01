@@ -8,6 +8,7 @@ Página que junta as promoções do dia das lojas de Santa Cruz do Sul que vende
 - **Lojas com site próprio:** consultadas na hora, pelo navegador de quem abre a página.
 - **aiqfome:** o `aiqfome.py` roda todo dia às 10:30 (GitHub Actions, em
   `.github/workflows/atualizar-aiqfome.yml`) e grava `aiqfome.json` e `aiqfome.js`, que a página lê.
+  O mesmo workflow publica o site no GitHub Pages (só `index.html` e os dados do aiqfome).
 
 ## Arquivos
 
@@ -21,4 +22,4 @@ Página que junta as promoções do dia das lojas de Santa Cruz do Sul que vende
 
 ## Atualizar na hora
 
-Na aba **Actions** do repositório, abra "Atualizar promoções do aiqfome" e clique em **Run workflow**.
+Na aba **Actions** do repositório, abra "Atualizar e publicar" e clique em **Run workflow**.

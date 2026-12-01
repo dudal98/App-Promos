@@ -1,21 +1,27 @@
-# Roda o aiqfome.py todo dia e salva o resultado no repositório.
-# O GitHub Pages publica a pasta, então o app online já mostra as promoções do dia.
-name: Atualizar promoções do aiqfome
+# Todo dia: roda o aiqfome.py, salva o resultado no repositório e publica o site no GitHub Pages.
+# Também republica o site sempre que você enviar mudanças (push) para a branch main.
+name: Atualizar e publicar
 
 on:
   schedule:
     - cron: "30 13 * * *"   # 13:30 UTC = 10:30 em Brasília
   workflow_dispatch:         # botão "Run workflow" para rodar na hora
+  push:
+    branches: [main]
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: atualizar-aiqfome
+  group: atualizar-e-publicar
   cancel-in-progress: false
 
 jobs:
   atualizar:
+    # Coleta do aiqfome só no horário agendado ou quando você clicar em "Run workflow".
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,3 +47,28 @@ jobs:
             git commit -m "Promoções do aiqfome de $(TZ=America/Sao_Paulo date +%d/%m/%Y)"
             git push
           fi
+
+  publicar:
+    needs: atualizar
+    # Roda depois da coleta, ou sozinho quando o gatilho for um push.
+    if: always() && (needs.atualizar.result == 'success' || needs.atualizar.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # pega a versão com os dados que acabaram de ser salvos
+
+      - name: Montar o site
+        run: |
+          mkdir _site
+          cp index.html aiqfome.js aiqfome.json _site/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
