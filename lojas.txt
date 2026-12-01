@@ -1,0 +1,49 @@
+# Lojas Suitable em Santa Cruz do Sul (endereço conferido na API em 01/12/2026)
+# Formato: link | categoria. Linhas com # são ignoradas.
+
+# Pizza
+https://hipizza.mandarpedido.com/ | Pizza
+https://maranelloscs.mandarpedido.com/ | Pizza
+https://pizzaiolloscs.mandarpedido.com/ | Pizza
+https://goodygood.mandarpedido.com/ | Pizza
+https://bahpizzascs.mandarpedido.com/ | Pizza
+https://unascs.mandarpedido.com/ | Pizza
+https://pizzariafornalha.mandarpedido.com/ | Pizza
+https://bonacina.mandarpedido.com/ | Pizza
+https://domcello.mandarpedido.com/ | Pizza
+https://restaurantedagruta.mandarpedido.com/ | Pizza
+
+# Hambúrguer e Xis
+https://santoburger.mandarpedido.com/ | Hambúrguer e Xis
+https://redcontainer.mandarpedido.com/ | Hambúrguer e Xis
+https://astroburgerscs.mandarpedido.com/ | Hambúrguer e Xis
+https://lanchecerto.mandarpedido.com/ | Hambúrguer e Xis
+https://lanchecertoarroio.mandarpedido.com/ | Hambúrguer e Xis
+https://barbarella.mandarpedido.com/ | Hambúrguer e Xis
+
+# Pastel
+https://cinemaniapastel.mandarpedido.com/ | Pastel
+
+# Sushi
+https://minato.mandarpedido.com/ | Sushi
+https://terraemar.mandarpedido.com/ | Sushi
+
+# Frango e Peixe
+https://franguigs.mandarpedido.com/ | Frango e Peixe
+https://peixariasantacruzfilial.mandarpedido.com/ | Frango e Peixe
+
+# Restaurante e Marmita
+https://centenario.mandarpedido.com/ | Restaurante e Marmita
+https://brolese.mandarpedido.com/ | Restaurante e Marmita
+https://guto.mandarpedido.com/ | Restaurante e Marmita
+https://diangelles.mandarpedido.com/ | Restaurante e Marmita
+https://paneladeferro.mandarpedido.com/ | Restaurante e Marmita
+https://dodos.mandarpedido.com/ | Restaurante e Marmita
+
+# Padaria e Doces
+https://padariapritsch.mandarpedido.com/ | Padaria e Doces
+https://cucasdarosanamatriz.mandarpedido.com/ | Padaria e Doces
+
+# Açaí
+https://projectacai.mandarpedido.com/ | Açaí
+https://acailemes.mandarpedido.com/ | Açaí

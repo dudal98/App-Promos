@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<title>Promoções do dia</title>
+<style>
+  :root { color-scheme:light dark; --bg:#f6f2ec; --card:#fff; --tx:#222; --mut:#8a8178; --acc:#b3261e; --line:#eee7de; --ok:#2e7d32; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17140f; --card:#221e18; --tx:#f1ebe3; --mut:#a2988c; --acc:#ff6b5e; --line:#332d25; --ok:#7bc47f; }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif }
+  .wrap { max-width:760px; margin:auto; padding:20px 16px 60px }
+  header.top { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px }
+  h1 { margin:0; font-size:1.6em; flex:1 }
+  .sub { color:var(--mut); font-size:.9em; width:100% }
+  button { font:inherit; border:0; border-radius:99px; padding:8px 14px; cursor:pointer; background:var(--card); color:var(--tx); box-shadow:0 1px 2px #0002 }
+  button.pri { background:var(--acc); color:#fff }
+  button:disabled { opacity:.5 }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center }
+  .bar label { color:var(--mut); font-size:.9em; display:flex; gap:6px; align-items:center }
+  section.loja { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 3px #0001 }
+  .lh { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+  .lh a { font-weight:700; font-size:1.1em; color:var(--acc); text-decoration:none; margin-right:auto }
+  .pill { font-size:.75em; padding:2px 8px; border-radius:99px; background:var(--line); color:var(--mut) }
+  .pill.on { color:var(--ok) }
+  .pill.x { background:#f6dcc0; color:#7a4a12 }
+  .pill.fonte { background:transparent; border:1px solid var(--line) }
+  .pill.fonte.aiq { color:#8e44ad; border-color:#8e44ad55 }
+  .lh a.pill { font-weight:normal; font-size:.75em; margin-right:0; color:var(--mut) }
+  .lh a.pill.aiq { color:#8e44ad }
+  .lh a.pill:hover { border-color:currentColor }
+  .origem { font-weight:600; color:var(--mut); text-decoration:none }
+  .origem.aiq { color:#8e44ad }
+  .origem:hover { text-decoration:underline }
+  @media (prefers-color-scheme: dark) { .pill.fonte.aiq, .lh a.pill.aiq, .origem.aiq { color:#c39bd3 } }
+  .item { display:flex; gap:12px; padding:10px 0; border-top:1px solid var(--line) }
+  .item:first-of-type { margin-top:8px }
+  .item img, .item .ph { width:84px; height:64px; border-radius:8px; object-fit:cover; background:var(--line); flex:none }
+  .sec { font-size:.72em; color:var(--mut) }
+  .nome { font-weight:600 }
+  .det { font-size:.88em; color:var(--mut); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+  .preco s { color:var(--mut) } .preco b { color:var(--acc) }
+  .selo { background:var(--acc); color:#fff; font-size:.72em; padding:1px 6px; border-radius:6px; margin-left:4px }
+  .vazio { color:var(--mut); margin:8px 0 0 }
+  details.cfg { background:var(--card); border-radius:14px; padding:12px 16px; margin-top:24px }
+  details.cfg summary { cursor:pointer; font-weight:600 }
+  textarea { width:100%; min-height:140px; margin:10px 0; font:13px ui-monospace,monospace; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--tx) }
+  .loading { opacity:.6 }
+  /* Categorias: no computador quebram em linhas; no celular rolam de lado, sem barra, com as bordas esmaecidas. */
+  #cats { margin-bottom:8px }
+  #cats button { white-space:nowrap; font-size:.9em; padding:6px 12px }
+  @media (max-width: 640px), (hover: none) {
+    #cats {
+      flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity;
+      scrollbar-width:none; margin-inline:-16px; padding:2px 16px 6px; scroll-padding-inline:16px;
+      --fade-e:0px; --fade-d:0px;
+      -webkit-mask-image:linear-gradient(to right, transparent, #000 var(--fade-e), #000 calc(100% - var(--fade-d)), transparent);
+              mask-image:linear-gradient(to right, transparent, #000 var(--fade-e), #000 calc(100% - var(--fade-d)), transparent);
+    }
+    #cats::-webkit-scrollbar { display:none }
+    #cats button { scroll-snap-align:start; flex:none }
+    #cats.mais-e { --fade-e:28px }
+    #cats.mais-d { --fade-d:28px }
+  }
+  #cats button.sel { background:var(--tx); color:var(--bg) }
+  #cats .n { opacity:.6; margin-left:4px; font-size:.85em }
+  h2.cat { font-size:1em; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; margin:22px 4px 8px }
+  .acoes { display:flex; gap:8px; margin-left:auto; align-items:center }
+  .bar select { font:inherit; font-size:.9em; color:var(--tx); background:var(--card); border:1px solid var(--line); border-radius:99px; padding:5px 10px }
+  button.secundario { font-size:.9em; padding:5px 12px; background:var(--card); border:1px solid var(--line); box-shadow:none; white-space:nowrap }
+  /* Abrir/fechar cada loja */
+  .lh { cursor:pointer }
+  .lh a { cursor:pointer }
+  .abrir { display:flex; align-items:center; gap:6px; background:none; box-shadow:none; padding:4px 2px 4px 8px; color:var(--mut); font-size:.8em; white-space:nowrap }
+  .abrir:hover { color:var(--tx) }
+  .abrir svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  .abrir span { display:none }
+  section.loja.fechada .abrir span { display:inline }
+  section.loja.fechada .abrir svg { transform:rotate(-90deg) }
+  section.loja.fechada { padding-block:10px }
+  @media (prefers-reduced-motion: no-preference) { .abrir svg { transition:transform .15s ease } }
+  .fav { background:none; box-shadow:none; padding:2px 4px; font-size:1.35em; line-height:1; color:var(--mut); order:-1; margin-right:-2px }
+  .fav[aria-pressed="true"] { color:#e0a800 }
+  .fav:hover { color:#e0a800 }
+  #cats button[data-cat="Favoritos"] .estrela { color:#e0a800 }
+  #cats button.sel[data-cat="Favoritos"] .estrela { color:inherit }
+  :focus-visible { outline:2px solid var(--acc); outline-offset:2px }
+  @media (prefers-reduced-motion: no-preference) {
+    .fav[aria-pressed="true"] { animation:marcar .25s ease-out }
+    @keyframes marcar { 50% { transform:scale(1.35) } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>🍕 Promoções do dia</h1>
+    <button class="pri" id="atualizar">Atualizar</button>
+    <div class="sub" id="status">Carregando…</div>
+  </header>
+  <div class="bar" id="cats"></div>
+  <div class="bar">
+    <label><input type="checkbox" id="soPromo" checked> Mostrar só lojas com promoção</label>
+    <span class="acoes">
+      <select id="ordem" aria-label="Ordenar lojas">
+        <option value="nome">Ordenar por nome</option>
+        <option value="promos">Mais promoções primeiro</option>
+      </select>
+      <button id="tudo" class="secundario" data-acao="fechar">Fechar todas</button>
+    </span>
+  </div>
+  <main id="lista"></main>
+
+  <details class="cfg">
+    <summary>Minhas lojas</summary>
+    <p class="det">Uma loja por linha, no formato <code>link | categoria</code> (ex.: https://hipizza.mandarpedido.com/ | Pizza). Fica salvo neste navegador.</p>
+    <textarea id="links"></textarea>
+    <button class="pri" id="salvar">Salvar e atualizar</button>
+    <button id="restaurar">Restaurar padrão</button>
+  </details>
+</div>
+
+<script>
+// Lojas Suitable com endereço em Santa Cruz do Sul (conferido na API em 01/12/2026).
+const LOJAS_PADRAO = `
+hipizza | Pizza
+maranelloscs | Pizza
+pizzaiolloscs | Pizza
+goodygood | Pizza
+bahpizzascs | Pizza
+unascs | Pizza
+pizzariafornalha | Pizza
+bonacina | Pizza
+domcello | Pizza
+restaurantedagruta | Pizza
+santoburger | Hambúrguer e Xis
+redcontainer | Hambúrguer e Xis
+astroburgerscs | Hambúrguer e Xis
+lanchecerto | Hambúrguer e Xis
+lanchecertoarroio | Hambúrguer e Xis
+barbarella | Hambúrguer e Xis
+cinemaniapastel | Pastel
+minato | Sushi
+terraemar | Sushi
+franguigs | Frango e Peixe
+peixariasantacruzfilial | Frango e Peixe
+centenario | Restaurante e Marmita
+brolese | Restaurante e Marmita
+guto | Restaurante e Marmita
+diangelles | Restaurante e Marmita
+paneladeferro | Restaurante e Marmita
+dodos | Restaurante e Marmita
+padariapritsch | Padaria e Doces
+cucasdarosanamatriz | Padaria e Doces
+projectacai | Açaí
+acailemes | Açaí
+`.trim().split("\n").map(l => `https://${l.split("|")[0].trim()}.mandarpedido.com/ | ${l.split("|")[1].trim()}`);
+const CHAVE = "promocoes.lojas.v2";
+// Palavras que indicam promoção no nome do item ou da categoria.
+const PROMO_NOME = /\bpromo|\boferta|\bblack\s*(week|friday)|\bem dobro|\bdesconto/i;
+// Se o texto cita dias da semana, só vale nesses dias (ex.: "Promo de TERÇA").
+const DIAS = [/domingo/i, /segunda/i, /ter[çc]a/i, /quarta/i, /quinta/i, /sexta/i, /s[áa]bado/i];
+function valeHoje(...textos) {
+  const t = textos.filter(Boolean).join(" ");
+  const citados = DIAS.map(r => r.test(t));
+  return !citados.some(Boolean) || citados[new Date().getDay()];
+}
+let catSel = "Todas";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => v ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "";
+const desconto = (de, por) => (de && por && por > 0 && por < de) ? Math.round((1 - por / de) * 100) : null;
+
+function lerLojas() {
+  try { const l = JSON.parse(localStorage.getItem(CHAVE)); if (Array.isArray(l) && l.length) return l; } catch {}
+  return LOJAS_PADRAO;
+}
+function tenant(link) {
+  link = link.split("|")[0].trim();
+  try { return new URL(link.includes("://") ? link : "https://" + link).hostname.split(".")[0]; } catch { return null; }
+}
+const categoria = linha => (linha.split("|")[1] || "").trim() || "Outros";
+async function getJson(url) {
+  const r = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function verificarLoja(linha) {
+  const t = tenant(linha);
+  const link = `https://${t}.mandarpedido.com/`;
+  const base = `https://${t}.stbl.com.br`;
+  const loja = { link, cat: categoria(linha), nome: t, aberta: null, promos: [], extras: [], erro: null };
+  try {
+    const [cfg, dest, prod] = await Promise.all([
+      getJson(`${base}/core/v2/app/store/config/?format=json&app_variant=mobile`),
+      getJson(`${base}/estoque/v2/app/products/highlights-list/?format=json&app_variant=mobile`),
+      getJson(`${base}/estoque/v2/app/products/list/?app_variant=mobile`),
+    ]);
+    const c = cfg.data || {};
+    loja.nome = nomeLimpo(c.name) || t;
+    loja.aberta = c.is_open ?? null;
+    loja.telefones = [c.phone, c.whatsapp_url].filter(Boolean).join(" ");
+    if (c.roulette_enabled) loja.extras.push("Roleta de cupons");
+    if (c.cashback_active) loja.extras.push("Cashback");
+
+    const vistos = new Set();
+    for (const bloco of dest.highlights || []) {
+      for (const e of bloco.entries || []) {
+        const pct = desconto(e.original_price, e.current_price);
+        const id = `${e.type}:${e.id}`;
+        if (vistos.has(id)) continue;
+        if ((e.type === "promotion" || pct || PROMO_NOME.test(e.description || "") || PROMO_NOME.test(bloco.title || ""))
+            && valeHoje(e.description, e.details, bloco.title)) {
+          vistos.add((e.description || "").trim()); vistos.add(id);
+          loja.promos.push({ secao: bloco.title || "Destaques", nome: e.description, detalhe: e.details,
+            de: e.original_price, por: pct ? e.current_price : null, pct, img: e.url_image,
+            doDia: e.type === "promotion" });
+        }
+      }
+    }
+    for (const p of prod.products || []) {
+      const chave = (p.name || "").trim();
+      if (vistos.has(chave) || p.sold_out) continue;
+      const pct = desconto(p.price, p.promotional_price);
+      if ((pct || p.is_promotion || PROMO_NOME.test(p.name || "") || PROMO_NOME.test(p.category_name || ""))
+          && valeHoje(p.name, p.details, p.category_name)) {
+        vistos.add(chave);
+        loja.promos.push({ secao: p.category_name || "Cardápio", nome: p.name, detalhe: p.details,
+          de: p.price, por: pct ? p.promotional_price : null, pct, img: p.url_image });
+      }
+    }
+  } catch (ex) {
+    loja.erro = ex.message || String(ex);
+  }
+  return loja;
+}
+
+let resultado = [];
+
+let infoAiq = "";
+const ORDEM_CATS = ["Pizza", "Hambúrguer e Xis", "Pastel", "Sushi", "Oriental e Árabe", "Frango e Peixe",
+  "Restaurante e Marmita", "Padaria e Doces", "Açaí", "Bebidas e Conveniência", "Outros"];
+const posCat = c => (ORDEM_CATS.indexOf(c) + 1) || 99;
+
+// Promoções do aiqfome: geradas uma vez por dia pelo aiqfome.py, no arquivo aiqfome.json ao lado deste.
+async function lerAiqfome() {
+  try {
+    // Carregado como <script> (e não fetch) para funcionar também abrindo o index.html direto do computador.
+    await new Promise((ok, falha) => {
+      const s = document.createElement("script");
+      s.src = "aiqfome.js?" + Date.now();
+      s.onload = ok; s.onerror = falha;
+      document.head.appendChild(s);
+      s.remove();
+    });
+    const d = window.AIQFOME;
+    const quando = new Date(d.atualizado);
+    infoAiq = ` · aiqfome de ${quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+    if (quando.toDateString() !== new Date().toDateString()) infoAiq += " (desatualizado: rode o aiqfome.py)";
+    return d.lojas.map(l => ({ ...l, extras: l.nota ? [`★ ${l.nota.toFixed(1)}`] : [] }));
+  } catch {
+    infoAiq = " · aiqfome indisponível (rode o aiqfome.py)";
+    return [];
+  }
+}
+
+// Favoritos: guardados neste navegador, pelo link da loja.
+const CHAVE_FAV = "promocoes.favoritos";
+let favoritos = new Set(JSON.parse(localStorage.getItem(CHAVE_FAV) || "[]"));
+const ehFav = l => favoritos.has(l.link);
+function alternarFav(link) {
+  favoritos.has(link) ? favoritos.delete(link) : favoritos.add(link);
+  localStorage.setItem(CHAVE_FAV, JSON.stringify([...favoritos]));
+}
+
+// Ordena pelo nome ignorando emojis e símbolos ("🍕 Pizza Boa" fica junto do P).
+const chaveNome = l => (l.nome || "").replace(/[^\p{L}\p{N} ]/gu, "").trim();
+const porNome = (a, b) => chaveNome(a).localeCompare(chaveNome(b), "pt-BR", { sensitivity: "base", numeric: true });
+const ORDENS = {
+  nome: porNome,
+  promos: (a, b) => (b.promos.length - a.promos.length) || porNome(a, b),
+};
+
+function renderCats() {
+  const ordem = [...new Set(resultado.map(l => l.cat))].sort((a, b) => posCat(a) - posCat(b));
+  const conta = c => resultado.filter(l => (c === "Todas" || l.cat === c) && l.promos.length).length;
+  const chip = (c, rotulo, n) =>
+    `<button data-cat="${esc(c)}" class="${c === catSel ? "sel" : ""}" aria-pressed="${c === catSel}">${rotulo}<span class="n">${n}</span></button>`;
+  // Com "só lojas com promoção" marcado, categorias sem nenhuma promoção hoje não aparecem.
+  const so = $("#soPromo").checked;
+  const rolagem = $("#cats").scrollLeft;
+  $("#cats").innerHTML =
+    chip("Todas", "Todas", conta("Todas")) +
+    chip("Favoritos", `<span class="estrela" aria-hidden="true">★</span> Favoritos`, resultado.filter(ehFav).length) +
+    ordem.filter(c => !so || conta(c) || c === catSel).map(c => chip(c, esc(c), conta(c))).join("");
+  $("#cats").scrollLeft = rolagem;
+  bordasCats();
+}
+
+// Mostra o esmaecido só do lado em que ainda há categorias escondidas.
+function bordasCats() {
+  const el = $("#cats");
+  el.classList.toggle("mais-e", el.scrollLeft > 4);
+  el.classList.toggle("mais-d", el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+}
+
+// Alguns sites próprios cadastram o nome como "APP Hi Pizza" ou "Dodo´s APP": tira o "APP".
+function nomeLimpo(nome) {
+  return (nome || "").replace(/(^|\s)app(?=\s|$)/gi, " ").replace(/\s+/g, " ").trim();
+}
+
+// ---- Mesma loja no site próprio e no aiqfome ----
+// É a mesma loja quando o nome é praticamente igual, ou quando o telefone bate E o nome se parece.
+// (Só telefone não basta: alguns donos usam o mesmo número para marcas diferentes.)
+const GENERICAS = new Set("pizzaria pizzas pizza delivery app restaurante hamburgueria lanches express e da do de scs santa cruz sul filial".split(" "));
+function palavras(nome) {
+  return (nome || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9 ]/g, "").split(/\s+/).filter(p => p && !GENERICAS.has(p));
+}
+const fones = s => new Set((String(s || "").match(/\d[\d\s().-]{7,}\d/g) || [])
+  .map(f => f.replace(/\D/g, "")).filter(f => f.length >= 8).map(f => f.slice(-8)));
+function nomesParecidos(a, b) {
+  const pa = palavras(a), pb = palavras(b), ja = pa.join(""), jb = pb.join("");
+  if (pa.some(p => pb.includes(p))) return true;
+  // "guto350" x "guto 350", "astroburgerscs" x "astroburger": palavra de 4+ letras contida no outro nome.
+  return pa.some(p => /[a-z]{4}/.test(p) && jb.includes(p)) || pb.some(p => /[a-z]{4}/.test(p) && ja.includes(p));
+}
+function mesmaLoja(s, a) {
+  const ns = palavras(s.nome).join(" "), na = palavras(a.nome).join(" ");
+  if (ns && ns === na) return true;
+  const fs = fones(s.telefones), fa = fones(a.telefones);
+  return [...fs].some(f => fa.has(f)) && nomesParecidos(s.nome, a.nome);
+}
+function juntarDuplicadas(suitable, aiq) {
+  const usadas = new Set();
+  const lojas = suitable.map(s => {
+    const iguais = aiq.filter(a => !usadas.has(a) && mesmaLoja(s, a));
+    if (!iguais.length) return { ...s, promos: s.promos.map(p => ({ ...p, fonte: "suitable" })) };
+    iguais.forEach(a => usadas.add(a));
+    const nota = iguais.find(a => a.nota)?.nota;
+    // Nome cadastrado como endereço (ex.: "astroburgerscs") perde para o nome do aiqfome ("Astroburger").
+    const pareceEndereco = !/\s/.test(s.nome) && s.nome === s.nome.toLowerCase();
+    return {
+      ...s,
+      nome: pareceEndereco ? iguais[0].nome.trim() : s.nome,
+      // Cada promoção mostra de onde veio e leva para a plataforma dela.
+      promos: [
+        ...s.promos.map(p => ({ ...p, fonte: "suitable", link: s.link })),
+        ...iguais.flatMap(a => a.promos.map(p => ({ ...p, fonte: "aiqfome", link: a.link }))),
+      ],
+      outras: iguais.map(a => ({ fonte: "aiqfome", link: a.link, nome: a.nome })),
+      aberta: s.aberta || iguais.some(a => a.aberta),
+      extras: [...s.extras, ...(nota ? [`★ ${nota.toFixed(1)}`] : [])],
+    };
+  });
+  return [...lojas, ...aiq.filter(a => !usadas.has(a)).map(a => ({ ...a, promos: a.promos.map(p => ({ ...p, fonte: "aiqfome", link: a.link })) }))];
+}
+
+// Lojas fechadas (só o cabeçalho aparece). Guardado neste navegador, pelo link da loja.
+const CHAVE_FECHADAS = "promocoes.fechadas";
+let fechadas = new Set(JSON.parse(localStorage.getItem(CHAVE_FECHADAS) || "[]"));
+let idCorpo = 0;
+const salvarFechadas = () => localStorage.setItem(CHAVE_FECHADAS, JSON.stringify([...fechadas]));
+
+function abrirFechar(sec, abrir) {
+  const b = sec.querySelector("[data-abrir]");
+  abrir ? fechadas.delete(b.dataset.abrir) : fechadas.add(b.dataset.abrir);
+  sec.classList.toggle("fechada", !abrir);
+  sec.querySelector(".corpo").hidden = !abrir;
+  b.setAttribute("aria-expanded", abrir);
+  b.title = `${abrir ? "Fechar" : "Abrir"} esta loja`;
+}
+
+// O botão geral diz o que vai fazer com as lojas que estão na tela.
+function atualizarBotaoTudo() {
+  const secs = [...document.querySelectorAll("#lista section.loja")];
+  const todasAbertas = secs.length && secs.every(s => !s.classList.contains("fechada"));
+  $("#tudo").textContent = todasAbertas ? "Fechar todas" : "Abrir todas";
+  $("#tudo").dataset.acao = todasAbertas ? "fechar" : "abrir";
+  $("#tudo").disabled = !secs.length;
+}
+
+function render() {
+  renderCats();
+  const favs = catSel === "Favoritos";
+  // Na aba Favoritos aparecem todas as lojas marcadas, mesmo sem promoção hoje.
+  const so = $("#soPromo").checked && !favs;
+  const ordenar = ORDENS[$("#ordem").value] || porNome;
+  const lojas = resultado
+    .filter(l => catSel === "Todas" || (favs ? ehFav(l) : l.cat === catSel))
+    .filter(l => !so || l.promos.length);
+  const grupos = [...new Set(lojas.map(l => l.cat))].sort((a, b) => posCat(a) - posCat(b));
+  let vazio = `Nenhuma loja com promoção ${catSel === "Todas" ? "" : "em " + esc(catSel) + " "}agora.`;
+  if (favs) vazio = "Você ainda não tem favoritos. Toque na ☆ ao lado do nome de uma loja para guardá-la aqui.";
+  $("#lista").innerHTML = grupos.map(g => {
+    const daCat = lojas.filter(l => l.cat === g).sort((a, b) => (!!a.erro - !!b.erro) || ordenar(a, b));
+    return `<h2 class="cat">${esc(g)}</h2>` + daCat.map(cartao).join("");
+  }).join("") || `<p class="vazio">${vazio}</p>`;
+  atualizarBotaoTudo();
+}
+
+function cartao(l) {
+  {
+    const st = l.aberta === true ? '<span class="pill on">Aberta</span>' : l.aberta === false ? '<span class="pill">Fechada</span>' : "";
+    const ex = l.extras.map(x => `<span class="pill x">${esc(x)}</span>`).join("");
+    const nomeFonte = f => f === "aiqfome" ? "aiqfome" : "site próprio";
+    const duasFontes = !!(l.outras && l.outras.length);
+    // Em lojas que estão nas duas plataformas, cada promoção diz de onde é e leva para lá.
+    const origem = p => duasFontes
+      ? `<a class="origem ${p.fonte === "aiqfome" ? "aiq" : ""}" href="${esc(p.link)}" target="_blank" rel="noopener">no ${nomeFonte(p.fonte)}</a> `
+      : "";
+    let corpo;
+    if (l.erro) corpo = `<p class="vazio">Não consegui consultar esta loja (${esc(l.erro)}).</p>`;
+    else if (!l.promos.length) corpo = `<p class="vazio">Nenhuma promoção hoje.</p>`;
+    else corpo = l.promos.map(p => `
+      <div class="item">
+        ${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : `<div class="ph"></div>`}
+        <div>
+          <div class="sec">${origem(p)}${esc(p.secao)}</div>
+          <div class="nome">${esc(p.nome)}${p.pct ? `<span class="selo">-${p.pct}%</span>` : ""}</div>
+          ${p.detalhe ? `<div class="det">${esc(p.detalhe)}</div>` : ""}
+          <div class="preco">${p.apartir && (p.por || p.de) ? "a partir de " : ""}${p.por ? `<s>${brl(p.de)}</s> <b>${brl(p.por)}</b>` : `<b>${brl(p.de)}</b>`}</div>
+        </div>
+      </div>`).join("");
+    const fonte = duasFontes
+      ? [{ fonte: l.fonte, link: l.link }, ...l.outras].map(f =>
+          `<a class="pill fonte ${f.fonte === "aiqfome" ? "aiq" : ""}" href="${esc(f.link)}" target="_blank" rel="noopener" title="Pedir pelo ${nomeFonte(f.fonte)}">${nomeFonte(f.fonte)}</a>`).join("")
+      : `<span class="pill fonte ${l.fonte === "aiqfome" ? "aiq" : ""}">${nomeFonte(l.fonte)}</span>`;
+    const fav = ehFav(l);
+    const estrela = `<button class="fav" data-fav="${esc(l.link)}" aria-pressed="${fav}" title="${fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}" aria-label="${fav ? "Remover" : "Adicionar"} ${esc(l.nome)} ${fav ? "dos" : "aos"} favoritos">${fav ? "★" : "☆"}</button>`;
+    const aberta = !fechadas.has(l.link);
+    const id = "corpo-" + (++idCorpo);
+    const n = l.promos.length;
+    const resumo = l.erro ? "erro" : n ? `${n} ${n === 1 ? "promoção" : "promoções"}` : "sem promoção";
+    const abrir = `<button class="abrir" data-abrir="${esc(l.link)}" aria-expanded="${aberta}" aria-controls="${id}"
+      title="${aberta ? "Fechar" : "Abrir"} esta loja"><span>${resumo}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>`;
+    return `<section class="loja${aberta ? "" : " fechada"}"><div class="lh">${estrela}<a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(l.nome)}</a>${fonte}${st}${ex}${abrir}</div><div class="corpo" id="${id}"${aberta ? "" : " hidden"}>${corpo}</div></section>`;
+  }
+}
+
+async function atualizar() {
+  const links = lerLojas();
+  $("#atualizar").disabled = true;
+  $("#lista").classList.add("loading");
+  $("#status").textContent = `Consultando ${links.length} lojas…`;
+  const [suitable, aiq] = await Promise.all([Promise.all(links.map(verificarLoja)), lerAiqfome()]);
+  resultado = juntarDuplicadas(suitable.map(l => ({ ...l, fonte: "suitable" })), aiq);
+  const comPromo = resultado.filter(l => l.promos.length).length;
+  const agora = new Date().toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  $("#status").textContent = `${comPromo} de ${resultado.length} lojas com promoção · atualizado ${agora}${infoAiq}`;
+  $("#atualizar").disabled = false;
+  $("#lista").classList.remove("loading");
+  render();
+}
+
+$("#links").value = lerLojas().join("\n");
+$("#soPromo").addEventListener("change", render);
+$("#ordem").value = localStorage.getItem("promocoes.ordem") || "nome";
+$("#ordem").addEventListener("change", () => { localStorage.setItem("promocoes.ordem", $("#ordem").value); render(); });
+$("#tudo").addEventListener("click", () => {
+  const abrir = $("#tudo").dataset.acao === "abrir";
+  document.querySelectorAll("#lista section.loja").forEach(s => abrirFechar(s, abrir));
+  salvarFechadas();
+  atualizarBotaoTudo();
+});
+$("#lista").addEventListener("click", ev => {
+  // Clicar no botão da loja ou em qualquer parte vazia do cabeçalho abre/fecha (o nome continua sendo link).
+  const alvo = ev.target.closest("[data-abrir]") || (ev.target.closest(".lh") && !ev.target.closest("a, button") ? ev.target.closest(".lh") : null);
+  if (alvo) {
+    const sec = alvo.closest("section.loja");
+    abrirFechar(sec, sec.classList.contains("fechada"));
+    salvarFechadas();
+    atualizarBotaoTudo();
+    return;
+  }
+  const b = ev.target.closest("button[data-fav]");
+  if (!b) return;
+  alternarFav(b.dataset.fav);
+  const ativo = favoritos.has(b.dataset.fav);
+  // Atualiza só a estrela e o contador, sem redesenhar a lista (a loja não some da tela ao desmarcar).
+  b.setAttribute("aria-pressed", ativo);
+  b.textContent = ativo ? "★" : "☆";
+  b.title = ativo ? "Remover dos favoritos" : "Adicionar aos favoritos";
+  renderCats();
+});
+$("#cats").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-cat]");
+  if (!b) return;
+  catSel = b.dataset.cat;
+  render();
+  $(`#cats button[data-cat="${CSS.escape(catSel)}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+});
+$("#cats").addEventListener("scroll", bordasCats, { passive: true });
+addEventListener("resize", bordasCats);
+$("#atualizar").addEventListener("click", atualizar);
+$("#salvar").addEventListener("click", () => {
+  const l = $("#links").value.split("\n").map(s => s.trim()).filter(s => s && !s.startsWith("#") && tenant(s));
+  localStorage.setItem(CHAVE, JSON.stringify(l));
+  $("#links").value = l.join("\n");
+  atualizar();
+});
+$("#restaurar").addEventListener("click", () => {
+  localStorage.removeItem(CHAVE);
+  $("#links").value = LOJAS_PADRAO.join("\n");
+  atualizar();
+});
+// Se o app ficar aberto de um dia para o outro, atualiza sozinho ao voltar para a aba.
+let ultimoDia = new Date().toDateString();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && new Date().toDateString() !== ultimoDia) { ultimoDia = new Date().toDateString(); atualizar(); }
+});
+atualizar();
+</script>
+</body>
+</html>

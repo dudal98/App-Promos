@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Relatório gerado pelo promocoes.py (só para uso local)
+promocoes.html
