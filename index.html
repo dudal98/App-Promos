@@ -104,6 +104,7 @@
   <div class="bar" id="cats"></div>
   <div class="bar">
     <label><input type="checkbox" id="soPromo" checked> Mostrar só lojas com promoção</label>
+    <label><input type="checkbox" id="soAbertas"> Só abertas agora</label>
     <span class="acoes">
       <select id="ordem" aria-label="Ordenar lojas">
         <option value="nome">Ordenar por nome</option>
@@ -262,7 +263,8 @@ async function lerAiqfome() {
     const quando = new Date(d.atualizado);
     infoAiq = ` · aiqfome de ${quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
     if (quando.toDateString() !== new Date().toDateString()) infoAiq += " (desatualizado: rode o aiqfome.py)";
-    return d.lojas.map(l => ({ ...l, extras: l.nota ? [`★ ${l.nota.toFixed(1)}`] : [] }));
+    // O "aberta" gravado no arquivo é do horário da coleta (manhã); o que vale é o horário de funcionamento.
+    return d.lojas.map(l => ({ ...l, aberta: null, extras: l.nota ? [`★ ${l.nota.toFixed(1)}`] : [] }));
   } catch {
     infoAiq = " · aiqfome indisponível (rode o aiqfome.py)";
     return [];
@@ -307,6 +309,29 @@ function bordasCats() {
   const el = $("#cats");
   el.classList.toggle("mais-e", el.scrollLeft > 4);
   el.classList.toggle("mais-d", el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+}
+
+// ---- Aberta agora? ----
+// Site próprio: status ao vivo, consultado quando o app abre ou ao clicar em Atualizar.
+// aiqfome: calculado pelo horário de funcionamento (ex.: "11:00 - 13:30 | 18:00 - 01:00").
+const minutos = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+function faixas(texto) {
+  return (texto || "").split("|").map(f => f.match(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/))
+    .filter(Boolean).map(m => [minutos(m[1]), minutos(m[2])]);
+}
+function abertaPeloHorario(horarios, agora = new Date()) {
+  if (!Array.isArray(horarios) || horarios.length !== 7) return null;
+  const dia = agora.getDay(), min = agora.getHours() * 60 + agora.getMinutes();
+  // Hoje: faixa normal, ou faixa que vira a noite (18:00 - 01:00) a partir do início.
+  const hoje = faixas(horarios[dia]).some(([a, f]) => f > a ? min >= a && min < f : min >= a);
+  // Ontem: faixa que virou a noite e ainda não terminou (ex.: 00:30 de sábado, aberta desde sexta).
+  const ontem = faixas(horarios[(dia + 6) % 7]).some(([a, f]) => f <= a && min < f);
+  return hoje || ontem;
+}
+function estaAberta(l) {
+  const pelaHora = l.horarios ? abertaPeloHorario(l.horarios) : null;
+  if (l.fonte === "suitable" && l.aberta != null) return l.aberta || pelaHora === true;
+  return pelaHora;
 }
 
 // Alguns sites próprios cadastram o nome como "APP Hi Pizza" ou "Dodo´s APP": tira o "APP".
@@ -354,7 +379,7 @@ function juntarDuplicadas(suitable, aiq) {
         ...iguais.flatMap(a => a.promos.map(p => ({ ...p, fonte: "aiqfome", link: a.link }))),
       ],
       outras: iguais.map(a => ({ fonte: "aiqfome", link: a.link, nome: a.nome })),
-      aberta: s.aberta || iguais.some(a => a.aberta),
+      horarios: iguais.find(a => a.horarios)?.horarios || null,
       extras: [...s.extras, ...(nota ? [`★ ${nota.toFixed(1)}`] : [])],
     };
   });
@@ -393,7 +418,8 @@ function render() {
   const ordenar = ORDENS[$("#ordem").value] || porNome;
   const lojas = resultado
     .filter(l => catSel === "Todas" || (favs ? ehFav(l) : l.cat === catSel))
-    .filter(l => !so || l.promos.length);
+    .filter(l => !so || l.promos.length)
+    .filter(l => !$("#soAbertas").checked || estaAberta(l) === true);
   const grupos = [...new Set(lojas.map(l => l.cat))].sort((a, b) => posCat(a) - posCat(b));
   let vazio = `Nenhuma loja com promoção ${catSel === "Todas" ? "" : "em " + esc(catSel) + " "}agora.`;
   if (favs) vazio = "Você ainda não tem favoritos. Toque na ☆ ao lado do nome de uma loja para guardá-la aqui.";
@@ -406,7 +432,10 @@ function render() {
 
 function cartao(l) {
   {
-    const st = l.aberta === true ? '<span class="pill on">Aberta</span>' : l.aberta === false ? '<span class="pill">Fechada</span>' : "";
+    const ab = estaAberta(l);
+    const hojeTxt = l.horarios ? `Hoje: ${l.horarios[new Date().getDay()]}` : "";
+    const st = ab === true ? `<span class="pill on" title="${esc(hojeTxt)}">Aberta</span>`
+      : ab === false ? `<span class="pill" title="${esc(hojeTxt)}">Fechada</span>` : "";
     const ex = l.extras.map(x => `<span class="pill x">${esc(x)}</span>`).join("");
     const nomeFonte = f => f === "aiqfome" ? "aiqfome" : "site próprio";
     const duasFontes = !!(l.outras && l.outras.length);
@@ -460,6 +489,13 @@ async function atualizar() {
 
 $("#links").value = lerLojas().join("\n");
 $("#soPromo").addEventListener("change", render);
+$("#soAbertas").checked = localStorage.getItem("promocoes.soAbertas") === "1";
+$("#soAbertas").addEventListener("change", () => {
+  localStorage.setItem("promocoes.soAbertas", $("#soAbertas").checked ? "1" : "0");
+  render();
+});
+// Ao voltar para o app, recalcula quem está aberto (o horário pode ter mudado desde a última vez).
+document.addEventListener("visibilitychange", () => { if (!document.hidden && resultado.length) render(); });
 $("#ordem").value = localStorage.getItem("promocoes.ordem") || "nome";
 $("#ordem").addEventListener("change", () => { localStorage.setItem("promocoes.ordem", $("#ordem").value); render(); });
 $("#tudo").addEventListener("click", () => {

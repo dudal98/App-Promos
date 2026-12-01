@@ -138,6 +138,26 @@ def promocoes_da_pagina(pagina: str) -> list:
     return agrupar(unicos)
 
 
+
+def horarios_da_pagina(pagina: str):
+    """Horário de funcionamento da semana, na ordem domingo..sábado (como o getDay() do navegador).
+
+    Cada dia é um texto como "11:00 - 13:30 | 18:00 - 23:30" ou "Fechado". O app usa isso para
+    saber se a loja está aberta agora, já que este arquivo é gerado só uma vez por dia.
+    """
+    m = re.search(r'"horarios":(\[.*?\])', pagina)
+    if not m:
+        return None
+    try:
+        lista = json.loads(m.group(1))
+    except ValueError:
+        return None
+    ordem = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"]
+    sem_acento = lambda s: s.lower().replace("ç", "c").replace("á", "a")
+    por_dia = {sem_acento(h.get("dia", "")): h.get("horario") or "Fechado" for h in lista}
+    return [por_dia.get(d, "Fechado") for d in ordem]
+
+
 def agrupar(promos: list, maximo=3) -> list:
     """Categoria com muitos itens em promoção (ex.: todos os sabores de pizza) vira uma entrada só."""
     secoes = {}
@@ -195,7 +215,9 @@ def main():
             "promos": [], "erro": None,
         }
         try:
-            r["promos"] = promocoes_da_pagina(baixar(l["link"]).decode("utf-8", "replace"))
+            pagina = baixar(l["link"]).decode("utf-8", "replace")
+            r["promos"] = promocoes_da_pagina(pagina)
+            r["horarios"] = horarios_da_pagina(pagina)
         except Exception as ex:
             r["erro"] = f"{type(ex).__name__}: {ex}"[:150]
         return r
